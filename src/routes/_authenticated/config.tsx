@@ -65,7 +65,7 @@ function Config() {
           {admin ? (
             <CartaoConfig id="administracao" titulo="Administração">
               <Link to="/admin" className="text-sm text-primary underline underline-offset-4">
-                Publicar avisos oficiais por estado
+                Painel do administrador: contas, assinaturas e avisos
               </Link>
             </CartaoConfig>
           ) : null}
