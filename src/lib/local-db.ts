@@ -48,6 +48,7 @@ import {
   publicarAviso,
   encerrarAviso,
 } from "@/lib/avisos-oficiais.functions";
+import { painelAdmin } from "@/lib/admin-painel.functions";
 import { listarValidacoes, validarProtocolo } from "@/lib/protocolos.functions";
 import {
   statusPush,
@@ -526,6 +527,11 @@ export const db = {
     },
     cancelar() {
       return cancelarAssinatura({ data: { token: tokenSessao() } });
+    },
+  },
+  adminPainel: {
+    carregar() {
+      return painelAdmin({ data: { token: tokenSessao() } });
     },
   },
   avisosOficiais: {
