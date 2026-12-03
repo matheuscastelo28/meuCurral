@@ -277,7 +277,7 @@ type LinhaAssinatura = {
  * são cancelados (colaboradores e dados da fazenda ficam como estavam).
  * Se o dono assinar de novo, é só convidar outra vez.
  */
-async function voltarAoGratis(
+export async function voltarAoGratis(
   tx: TransactionSql,
   fazendaId: string,
   planoAnterior: string,

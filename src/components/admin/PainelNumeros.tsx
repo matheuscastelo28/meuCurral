@@ -130,7 +130,7 @@ export function PainelNumeros() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {a.plano} {a.periodo} · {moeda(a.valor)}
+                  {a.plano} {a.periodo} · {moeda(a.valor)} · {a.meio}
                   {a.desde ? ` · desde ${dataCurta(a.desde.slice(0, 10))}` : ""}
                   {a.vence_em
                     ? a.status === "ativa"

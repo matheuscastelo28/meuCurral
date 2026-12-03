@@ -34,6 +34,7 @@ import { Route as AuthenticatedReproducaoRouteImport } from './routes/_authentic
 import { Route as ApiCronAvisosRouteImport } from './routes/api/cron-avisos'
 import { Route as ApiSaudeBancoRouteImport } from './routes/api/saude-banco'
 import { Route as AuthenticatedRebanhoAnimalIdRouteImport } from './routes/_authenticated/rebanho_.$animalId'
+import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas/webhook'
 import { Route as ApiMercadopagoWebhookRouteImport } from './routes/api/mercadopago/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -163,6 +164,11 @@ const AuthenticatedRebanhoAnimalIdRoute =
     path: '/rebanho/$animalId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAsaasWebhookRoute = ApiAsaasWebhookRouteImport.update({
+  id: '/api/asaas/webhook',
+  path: '/api/asaas/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMercadopagoWebhookRoute = ApiMercadopagoWebhookRouteImport.update({
   id: '/api/mercadopago/webhook',
   path: '/api/mercadopago/webhook',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/api/cron-avisos': typeof ApiCronAvisosRoute
   '/api/saude-banco': typeof ApiSaudeBancoRoute
   '/rebanho/$animalId': typeof AuthenticatedRebanhoAnimalIdRoute
+  '/api/asaas/webhook': typeof ApiAsaasWebhookRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/api/cron-avisos': typeof ApiCronAvisosRoute
   '/api/saude-banco': typeof ApiSaudeBancoRoute
   '/rebanho/$animalId': typeof AuthenticatedRebanhoAnimalIdRoute
+  '/api/asaas/webhook': typeof ApiAsaasWebhookRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
 }
 export interface FileRoutesById {
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/api/cron-avisos': typeof ApiCronAvisosRoute
   '/api/saude-banco': typeof ApiSaudeBancoRoute
   '/_authenticated/rebanho_/$animalId': typeof AuthenticatedRebanhoAnimalIdRoute
+  '/api/asaas/webhook': typeof ApiAsaasWebhookRoute
   '/api/mercadopago/webhook': typeof ApiMercadopagoWebhookRoute
 }
 export interface FileRouteTypes {
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
     | '/api/cron-avisos'
     | '/api/saude-banco'
     | '/rebanho/$animalId'
+    | '/api/asaas/webhook'
     | '/api/mercadopago/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/api/cron-avisos'
     | '/api/saude-banco'
     | '/rebanho/$animalId'
+    | '/api/asaas/webhook'
     | '/api/mercadopago/webhook'
   id:
     | '__root__'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/api/cron-avisos'
     | '/api/saude-banco'
     | '/_authenticated/rebanho_/$animalId'
+    | '/api/asaas/webhook'
     | '/api/mercadopago/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   VerificarEmailRoute: typeof VerificarEmailRoute
   ApiCronAvisosRoute: typeof ApiCronAvisosRoute
   ApiSaudeBancoRoute: typeof ApiSaudeBancoRoute
+  ApiAsaasWebhookRoute: typeof ApiAsaasWebhookRoute
   ApiMercadopagoWebhookRoute: typeof ApiMercadopagoWebhookRoute
 }
 
@@ -528,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRebanhoAnimalIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/asaas/webhook': {
+      id: '/api/asaas/webhook'
+      path: '/api/asaas/webhook'
+      fullPath: '/api/asaas/webhook'
+      preLoaderRoute: typeof ApiAsaasWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mercadopago/webhook': {
       id: '/api/mercadopago/webhook'
       path: '/api/mercadopago/webhook'
@@ -588,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificarEmailRoute: VerificarEmailRoute,
   ApiCronAvisosRoute: ApiCronAvisosRoute,
   ApiSaudeBancoRoute: ApiSaudeBancoRoute,
+  ApiAsaasWebhookRoute: ApiAsaasWebhookRoute,
   ApiMercadopagoWebhookRoute: ApiMercadopagoWebhookRoute,
 }
 export const routeTree = rootRouteImport

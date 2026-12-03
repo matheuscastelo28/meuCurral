@@ -21,8 +21,8 @@ export const Route = createFileRoute("/privacidade")({
   component: Privacidade,
 });
 
-const VERSAO = "2.1";
-const ATUALIZACAO = "novembro de 2026";
+const VERSAO = "2.2";
+const ATUALIZACAO = "dezembro de 2026";
 const CONTATO = EMPRESA.contato;
 const CONTROLADOR = EMPRESA;
 
@@ -202,9 +202,11 @@ function Privacidade() {
             </>,
             <>
               <strong className="text-foreground">Assinatura e pagamento:</strong> plano, valor,
-              situação da assinatura, o identificador dela no Mercado Pago e o e-mail informado para
-              o pagamento. Não recebemos nem guardamos número de cartão: o pagamento é feito no
-              ambiente do Mercado Pago.
+              situação da assinatura, o identificador dela no Mercado Pago ou no Asaas, a forma de
+              pagamento (cartão, Pix ou boleto), as datas de pagamento e o e-mail informado. No Pix
+              e no boleto, o CPF ou CNPJ que você informa vai direto ao Asaas, para emitir a
+              cobrança, e não fica guardado conosco. Não recebemos nem guardamos número de cartão: o
+              pagamento é feito no ambiente do Mercado Pago ou do Asaas.
             </>,
             <>
               <strong className="text-foreground">Dados técnicos:</strong> identificador da sessão
@@ -279,7 +281,7 @@ function Privacidade() {
             "Vercel Inc. — hospedagem do site e do sistema.",
             "Amazon Web Services (AWS) — banco de dados e cópias de segurança.",
             "Resend — envio dos e-mails do serviço, como o código de confirmação.",
-            "Mercado Pago — processamento da assinatura e dos pagamentos dos planos.",
+            "Mercado Pago e Asaas — processamento da assinatura e dos pagamentos dos planos (cartão, Pix e boleto).",
             "Serviço de notificações do navegador do seu aparelho (Google, Apple ou Mozilla, conforme o aparelho) — só se você ativar a notificação no celular; recebe o texto do aviso para entregá-lo.",
           ]}
         />

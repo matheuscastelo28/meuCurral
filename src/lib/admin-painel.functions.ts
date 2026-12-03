@@ -19,6 +19,8 @@ export type PainelAssinante = {
   periodo: string;
   valor: number;
   status: string;
+  /** Cartão (Mercado Pago), Pix ou boleto (Asaas). */
+  meio: string;
   desde: string | null;
   /** Ativa: próxima cobrança estimada. Cancelada: fim do acesso pago. */
   vence_em: string | null;
@@ -152,10 +154,16 @@ export const painelAdmin = createServerFn({ method: "POST" })
         ativada_em: Date | null;
         created_at: Date;
         acesso_ate: Date | null;
+        provedor: string;
+        forma_pagamento: string | null;
+        pago_ate: Date | null;
+        vencimento: string | null;
       }[] = await sql`
         select distinct on (a.fazenda_id) f.nome as fazenda, f.cidade, f.estado,
                u.nome as dono, u.email, a.plano, a.periodo, a.valor, a.status,
-               a.ativada_em, a.created_at, a.acesso_ate
+               a.ativada_em, a.created_at, a.acesso_ate,
+               a.provedor, a.forma_pagamento, a.pago_ate,
+               to_char(a.vencimento, 'YYYY-MM-DD') as vencimento
         from assinaturas a
         join fazendas f on f.id = a.fazenda_id
         left join usuarios u on u.id = f.dono_id
@@ -173,7 +181,10 @@ export const painelAdmin = createServerFn({ method: "POST" })
         let vence: Date | null = null;
         if (a.status === "ativa") {
           ativas++;
-          vence = proximaCobranca(new Date(a.ativada_em ?? a.created_at), a.periodo, agora);
+          vence =
+            a.provedor === "asaas" && a.pago_ate
+              ? new Date(a.pago_ate)
+              : proximaCobranca(new Date(a.ativada_em ?? a.created_at), a.periodo, agora);
         } else if (a.status === "pausada") {
           pausadas++;
         } else if (a.acesso_ate && new Date(a.acesso_ate) > agora) {
@@ -196,6 +207,8 @@ export const painelAdmin = createServerFn({ method: "POST" })
           periodo: a.periodo,
           valor: Number(a.valor),
           status: a.status,
+          meio:
+            a.provedor === "asaas" ? (a.forma_pagamento === "boleto" ? "Boleto" : "Pix") : "Cartão",
           desde: iso(a.ativada_em ?? a.created_at),
           vence_em: iso(vence),
         });

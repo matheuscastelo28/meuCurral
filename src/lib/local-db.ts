@@ -38,6 +38,7 @@ import {
 import {
   cancelarAssinatura,
   iniciarAssinatura,
+  iniciarAssinaturaAsaas,
   minhaAssinatura,
   sincronizarAssinatura,
 } from "@/lib/assinatura.functions";
@@ -521,6 +522,14 @@ export const db = {
     },
     iniciar(params: { plano: string; email: string; periodo?: "mensal" | "anual" }) {
       return iniciarAssinatura({ data: { token: tokenSessao(), ...params } });
+    },
+    iniciarPixBoleto(params: {
+      plano: string;
+      periodo?: "mensal" | "anual";
+      forma: "pix" | "boleto";
+      cpfCnpj: string;
+    }) {
+      return iniciarAssinaturaAsaas({ data: { token: tokenSessao(), ...params } });
     },
     sincronizar() {
       return sincronizarAssinatura({ data: { token: tokenSessao() } });

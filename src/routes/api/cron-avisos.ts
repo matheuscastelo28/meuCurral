@@ -51,12 +51,19 @@ export const Route = createFileRoute("/api/cron-avisos")({
             const { encerrarPeriodosVencidos } = await import("@/lib/mercadopago.server");
             periodosEncerrados = await encerrarPeriodosVencidos(sql);
           }
+          // Pix e boleto sem pagamento depois da tolerância: assinatura pausada.
+          let assinaturasPausadas = 0;
+          if (url.searchParams.get("dry") !== "1") {
+            const { pausarAtrasadas } = await import("@/lib/asaas.server");
+            assinaturasPausadas = await pausarAtrasadas(sql);
+          }
           return json({
             ok: true,
             ...resumo,
             avisosOficiais,
             registrosEliminados,
             periodosEncerrados,
+            assinaturasPausadas,
           });
         } catch (e) {
           console.error("cron-avisos falhou", e);

@@ -584,6 +584,28 @@ alter table assinaturas add column if not exists periodo text not null default '
 alter table assinaturas add column if not exists ativada_em timestamptz;
 alter table assinaturas add column if not exists acesso_ate timestamptz;
 
+-- Asaas (Pix e boleto): a mesma tabela guarda assinaturas dos dois meios.
+-- pago_ate = fim do período já pago; pagamento_url/vencimento = a cobrança
+-- em aberto (Pix ou boleto) que o cliente precisa pagar.
+alter table assinaturas add column if not exists provedor text not null default 'mercadopago';
+alter table assinaturas add column if not exists asaas_assinatura_id text;
+alter table assinaturas add column if not exists asaas_cliente_id text;
+alter table assinaturas add column if not exists forma_pagamento text;
+alter table assinaturas add column if not exists pago_ate timestamptz;
+alter table assinaturas add column if not exists pagamento_url text;
+alter table assinaturas add column if not exists vencimento date;
+create unique index if not exists idx_assinaturas_asaas on assinaturas(asaas_assinatura_id)
+  where asaas_assinatura_id is not null;
+-- Cada cobrança paga é registrada uma vez só (aviso repetido não estende o plano duas vezes).
+create table if not exists pagamentos_assinatura (
+  pagamento_id text primary key,
+  assinatura_id uuid references assinaturas(id) on delete cascade,
+  valor numeric not null,
+  vencimento date,
+  pago_em timestamptz not null default now()
+);
+create index if not exists idx_pagamentos_assinatura on pagamentos_assinatura(assinatura_id);
+
 -- O plano Essencial passou a se chamar Caderno.
 update fazendas set plano = 'caderno' where plano = 'essencial';
 update assinaturas set plano = 'caderno' where plano = 'essencial';

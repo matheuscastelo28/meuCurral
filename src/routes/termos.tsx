@@ -14,8 +14,8 @@ export const Route = createFileRoute("/termos")({
   component: Termos,
 });
 
-const VERSAO = "2.0";
-const ATUALIZACAO = "novembro de 2026";
+const VERSAO = "2.1";
+const ATUALIZACAO = "dezembro de 2026";
 
 function Titulo({ children }: { children: ReactNode }) {
   return <h2 className="pt-2 text-base font-semibold text-foreground">{children}</h2>;
@@ -88,9 +88,13 @@ function Termos() {
         <p>
           O plano Grátis não expira e tem limite de cabeças cadastradas. Contas criadas até
           13/11/2026 mantêm acesso total, sem os limites dos planos. Os planos pagos são contratados
-          em Configurações → Plano e uso e cobrados pelo Mercado Pago, no cartão de crédito, de
-          forma recorrente: todo mês no plano mensal ou uma vez por ano no plano anual, até você
-          cancelar. Não recebemos nem guardamos o número do seu cartão.
+          em Configurações → Plano e uso, no cartão de crédito (Mercado Pago), por Pix ou por boleto
+          (Asaas). No cartão a cobrança é recorrente e automática: todo mês no plano mensal ou uma
+          vez por ano no plano anual, até você cancelar. No Pix e no boleto, a cada período chega
+          uma cobrança para você pagar até o vencimento; o plano vale até o fim do período pago e há
+          uma tolerância de 5 dias. Sem pagamento depois disso, a assinatura fica pausada e a conta
+          volta ao plano Grátis, com os seus dados preservados, e o plano volta quando você pagar.
+          Não recebemos nem guardamos o número do seu cartão.
         </p>
         <p>
           Você pode cancelar a qualquer momento em Configurações → Plano e uso, sem multa. O
