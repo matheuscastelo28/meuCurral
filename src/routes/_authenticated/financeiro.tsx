@@ -1227,7 +1227,7 @@ function Financeiro() {
           descricao="Registre a primeira despesa ou receita pra acompanhar o resultado da fazenda."
         />
       ) : (
-        <div className="rounded-xl border border-border bg-card">
+        <div className="rounded-xl border border-border bg-card motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
           <PainelFiltros
             className="border-b border-border p-4"
             titulo={<h2 className="text-base font-semibold">Lançamentos</h2>}

@@ -19,6 +19,8 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/AppShell";
+import { Barra } from "@/components/Barra";
+import { useContagem } from "@/hooks/use-contagem";
 import { BarrasEsqueleto, ListaEsqueleto } from "@/components/Esqueletos";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -272,6 +274,8 @@ function Inicio() {
               icon={Beef}
               rotulo="Cabeças no rebanho"
               valor={String(animaisAtivos.length)}
+              numero={animaisAtivos.length}
+              formatar={(n) => String(n)}
               carregando={resumo.isPending}
               detalhe={ambasAtividades ? `${qtdBovinos} bovinos · ${qtdOvinos} ovinos` : undefined}
             />
@@ -280,6 +284,8 @@ function Inicio() {
                 icon={Weight}
                 rotulo="Em confinamento"
                 valor={String(animais.filter((a) => a.status === "engorda").length)}
+                numero={animais.filter((a) => a.status === "engorda").length}
+                formatar={(n) => String(n)}
                 carregando={resumo.isPending}
               />
             </Link>
@@ -288,6 +294,8 @@ function Inicio() {
                 icon={Milk}
                 rotulo="Leite hoje"
                 valor={`${(resumo.data?.leiteHoje ?? 0).toLocaleString("pt-BR")} L`}
+                numero={resumo.data?.leiteHoje ?? 0}
+                formatar={(n) => `${n.toLocaleString("pt-BR")} L`}
                 carregando={resumo.isPending}
               />
             )}
@@ -296,6 +304,8 @@ function Inicio() {
                 icon={TrendingUp}
                 rotulo="Recebido"
                 valor={moeda(financeiroResumo.data?.recebido)}
+                numero={financeiroResumo.data?.recebido ?? 0}
+                formatar={(n) => moeda(n)}
                 carregando={financeiroResumo.isLoading || !fazendaId}
                 tom="ok"
                 detalhe="total já recebido"
@@ -306,6 +316,8 @@ function Inicio() {
                 icon={TrendingDown}
                 rotulo="Despesas"
                 valor={moeda(financeiroResumo.data?.despesas)}
+                numero={financeiroResumo.data?.despesas ?? 0}
+                formatar={(n) => moeda(n)}
                 carregando={financeiroResumo.isLoading || !fazendaId}
                 tom="alerta"
                 detalhe="total já pago"
@@ -324,7 +336,7 @@ function Inicio() {
                 key={a.rotulo}
                 to={a.to}
                 search={a.search ?? {}}
-                className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-4 text-center transicao-suave hover:border-primary/40 hover:bg-accent"
+                className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-4 text-center transicao-suave hover:border-primary/40 hover:bg-accent motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-sm motion-safe:active:translate-y-0"
               >
                 <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
                   <a.icon className="size-5" aria-hidden="true" />
@@ -348,10 +360,7 @@ function Inicio() {
                         <span className="font-semibold">{qtd}</span>
                       </div>
                       <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full bg-primary"
-                          style={{ width: `${(qtd / animaisAtivos.length) * 100}%` }}
-                        />
+                        <Barra pct={(qtd / animaisAtivos.length) * 100} className="bg-primary" />
                       </div>
                     </li>
                   ))}
@@ -420,6 +429,8 @@ function Cartao({
   icon: Icon,
   rotulo,
   valor,
+  numero,
+  formatar,
   carregando,
   tom,
   detalhe,
@@ -428,12 +439,16 @@ function Cartao({
   icon: LucideIcon;
   rotulo: string;
   valor: string;
+  /** Com `numero` e `formatar`, o valor "sobe" até o número ao carregar. */
+  numero?: number | undefined;
+  formatar?: ((n: number) => string) | undefined;
   /** Enquanto os dados chegam, mostra um esqueleto em vez de "0". */
   carregando?: boolean | undefined;
   tom?: "ok" | "alerta";
   detalhe?: string | undefined;
   className?: string | undefined;
 }) {
+  const numeroAnimado = useContagem(numero ?? 0, !carregando && numero !== undefined);
   return (
     <div
       className={cn(
@@ -460,7 +475,7 @@ function Cartao({
             tom === "alerta" && "text-destructive",
           )}
         >
-          {valor}
+          {numero !== undefined && formatar ? formatar(numeroAnimado) : valor}
         </p>
       )}
       {detalhe ? (

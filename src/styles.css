@@ -234,3 +234,49 @@
     background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
   }
 }
+
+/* Aviso (role="alert") entra suave: fade e uma subidinha. */
+@keyframes entrar-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+[role="alert"] {
+  animation: entrar-aviso 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Esqueleto de carregamento com brilho que passa (no lugar do pulsar). */
+@keyframes brilho-esqueleto {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility esqueleto {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 8%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 18%, transparent) 50%,
+    color-mix(in oklab, var(--primary) 8%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: brilho-esqueleto 1.6s linear infinite;
+}
+
+/* Rede de segurança: quem reduz movimento no aparelho não recebe animações
+   nem transições (menos os giros de "carregando", que são o aviso de espera). */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

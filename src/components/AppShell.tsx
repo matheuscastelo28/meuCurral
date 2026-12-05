@@ -1,3 +1,4 @@
+import { Barra } from "@/components/Barra";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Beef,
@@ -368,10 +369,7 @@ export function AppShell({
                 </Link>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-                <div
-                  className={pct >= 100 ? "h-full bg-destructive" : "h-full bg-primary"}
-                  style={{ width: `${pct}%` }}
-                />
+                <Barra pct={pct} className={pct >= 100 ? "bg-destructive" : "bg-primary"} />
               </div>
             </div>
           ) : null}

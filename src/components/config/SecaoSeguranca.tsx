@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Barra } from "@/components/Barra";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -66,9 +67,9 @@ export function SecaoSeguranca() {
           {senha ? (
             <div className="flex items-center gap-2">
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                <div
-                  className={forca.nivel >= 3 ? "h-full bg-success" : "h-full bg-primary"}
-                  style={{ width: `${(forca.nivel / 4) * 100}%` }}
+                <Barra
+                  pct={(forca.nivel / 4) * 100}
+                  className={forca.nivel >= 3 ? "bg-success" : "bg-primary"}
                 />
               </div>
               <span className="text-xs text-muted-foreground">{forca.rotulo}</span>

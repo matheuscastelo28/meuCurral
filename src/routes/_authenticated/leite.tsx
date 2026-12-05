@@ -996,7 +996,7 @@ function Leite() {
               />
             </div>
           ) : (
-            <ul className="max-h-80 divide-y divide-border overflow-y-auto">
+            <ul className="max-h-80 divide-y divide-border overflow-y-auto motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
               {registrosLeite.map((r) => {
                 const nomeVaca = (r as { animais?: { nome?: string } | null }).animais?.nome;
                 const origem = r.lote ? `Lote ${r.lote}` : nomeVaca ? nomeVaca : "Rebanho";

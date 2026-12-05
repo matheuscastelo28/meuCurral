@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { useLimitePlano } from "@/hooks/use-fazenda";
 import { getPlano, PLANOS, usoCabecasTexto } from "@/lib/planos";
+import { Barra } from "@/components/Barra";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -167,10 +168,7 @@ export function SecaoPlano() {
       </p>
       {Number.isFinite(limite) ? (
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className={pct >= 100 ? "h-full bg-destructive" : "h-full bg-primary"}
-            style={{ width: `${pct}%` }}
-          />
+          <Barra pct={pct} className={pct >= 100 ? "bg-destructive" : "bg-primary"} />
         </div>
       ) : null}
       <ul className="mt-4 space-y-2">
