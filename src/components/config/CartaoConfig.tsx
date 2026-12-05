@@ -59,9 +59,20 @@ export function CartaoConfig({
           />
         </button>
       </h2>
-      {/* Fica montado mesmo fechado: seções como Plano conferem a assinatura sozinhas. */}
-      <div id={`${id}-conteudo`} hidden={!aberto} className="px-5 pb-5">
-        {children}
+      {/* Fica montado mesmo fechado: seções como Plano conferem a assinatura sozinhas.
+          A altura anima de 0 ao tamanho do conteúdo (grid 0fr → 1fr); fechado, o
+          conteúdo fica inerte (sem foco, fora do leitor de tela). */}
+      <div
+        id={`${id}-conteudo`}
+        inert={!aberto}
+        className={cn(
+          "grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,0.61,0.36,1)]",
+          aberto ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-5 pb-5">{children}</div>
+        </div>
       </div>
     </section>
   );
