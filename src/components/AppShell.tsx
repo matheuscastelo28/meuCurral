@@ -347,7 +347,7 @@ export function AppShell({
           <SeletorFazenda className="px-4 pb-2" />
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+        <main className="tela-conteudo entrada-tela mx-auto max-w-6xl px-4 py-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl">{titulo}</h1>

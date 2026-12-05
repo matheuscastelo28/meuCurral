@@ -4,6 +4,7 @@ import { useFazenda } from "@/hooks/use-fazenda";
 import { EscolherAtividade } from "@/components/EscolherAtividade";
 import { useEstagiosAutomaticos } from "@/hooks/use-estagios-automaticos";
 import { useEffect } from "react";
+import { ProgressoNavegacao } from "@/components/ProgressoNavegacao";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -47,5 +48,10 @@ function Autenticado() {
   if (fazenda && (!fazenda.atividades || fazenda.atividades.length === 0)) {
     return <EscolherAtividade fazenda={fazenda} />;
   }
-  return <Outlet />;
+  return (
+    <>
+      <ProgressoNavegacao />
+      <Outlet />
+    </>
+  );
 }

@@ -280,3 +280,95 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Troca de tela ----------------------------------------------------
+   O conteúdo da tela (main) vira um "grupo" próprio da transição do
+   navegador: o conteúdo velho sai e o novo entra deslizando, na direção da
+   navegação (frente = pela direita, voltar = pela esquerda). Menu, cabeçalho e
+   barra de baixo ficam parados. Onde não há suporte, vale o fade de entrada. */
+.tela-conteudo {
+  view-transition-name: conteudo;
+}
+
+@keyframes entrada-tela {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.entrada-tela {
+  animation: entrada-tela 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@supports (view-transition-name: none) {
+  .entrada-tela {
+    animation: none;
+  }
+}
+
+:root {
+  --vt-x: 0px;
+  --vt-y: 6px;
+}
+
+:root:active-view-transition-type(avancar) {
+  --vt-x: 28px;
+  --vt-y: 0px;
+}
+
+:root:active-view-transition-type(voltar) {
+  --vt-x: -28px;
+  --vt-y: 0px;
+}
+
+@keyframes vt-sai {
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--vt-x) * -0.6), calc(var(--vt-y) * -1));
+  }
+}
+
+@keyframes vt-entra {
+  from {
+    opacity: 0;
+    transform: translate(var(--vt-x), var(--vt-y));
+  }
+}
+
+::view-transition-old(conteudo) {
+  animation: vt-sai 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(conteudo) {
+  animation: vt-entra 280ms cubic-bezier(0.22, 0.61, 0.36, 1) 60ms both;
+}
+
+/* O resto da página (menu, cabeçalho) troca sem efeito: é igual nas duas telas. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Barra fininha no topo enquanto uma troca de tela demora a carregar. */
+@keyframes progresso-navegacao {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.progresso-navegacao {
+  animation: progresso-navegacao 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

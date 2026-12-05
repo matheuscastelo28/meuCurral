@@ -33,7 +33,9 @@ interface ParcelaResumo {
  * não ter dois números diferentes pra "quanto a fazenda recebeu/gastou".
  * Usa as mesmas queryKeys de financeiro.tsx ("financeiro"/"contas"/
  * "parcelas") de propósito: navegar entre Início e Financeiro reaproveita
- * o cache do react-query, e invalidar uma invalida a outra.
+ * o cache do react-query, e invalidar uma invalida a outra. Por isso as
+ * consultas pedem as mesmas colunas ("*") das de financeiro.tsx: com colunas
+ * diferentes, o Financeiro lia linhas incompletas do cache (sem id).
  */
 export function useResumoFinanceiro(fazendaId: string | undefined) {
   const hoje = hojeISO();
@@ -44,7 +46,7 @@ export function useResumoFinanceiro(fazendaId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await db
         .from("financeiro_lancamentos")
-        .select("tipo, status, valor, data")
+        .select("*")
         .eq("fazenda_id", fazendaId!)
         .order("data", { ascending: false });
       if (error) throw error;
@@ -58,7 +60,7 @@ export function useResumoFinanceiro(fazendaId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await db
         .from("contas")
-        .select("id, tipo, status, valor_total, valor_restante")
+        .select("*")
         .eq("fazenda_id", fazendaId!)
         .order("data_emissao", { ascending: false });
       if (error) throw error;
@@ -72,7 +74,7 @@ export function useResumoFinanceiro(fazendaId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await db
         .from("parcelas")
-        .select("conta_id, status, vencimento, valor")
+        .select("*")
         .eq("fazenda_id", fazendaId!)
         .order("vencimento", { ascending: true });
       if (error) throw error;
