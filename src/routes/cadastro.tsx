@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, User, Users } from "lucide-react";
 import { db } from "@/lib/local-db";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { PasswordField } from "@/components/PasswordField";
 import { forcaSenha } from "@/lib/formato";
 import { PLANOS } from "@/lib/planos";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cadastro")({
   head: () => ({
@@ -33,6 +34,12 @@ const PASSOS = ["Objetivo", "Fazenda", "Acesso", "Resumo"];
 function Cadastro() {
   const navigate = useNavigate();
   const [passo, setPasso] = useState(0);
+  // Sentido da troca de passo (avançar entra pela direita, voltar pela esquerda).
+  const passoAnterior = useRef(0);
+  const avancou = passo >= passoAnterior.current;
+  useEffect(() => {
+    passoAnterior.current = passo;
+  }, [passo]);
   const [objetivo, setObjetivo] = useState<"produtor" | "consultor" | null>(null);
   const [nomeFazenda, setNomeFazenda] = useState("");
   const [cidade, setCidade] = useState("");
@@ -124,16 +131,17 @@ function Cadastro() {
         <ol className="flex items-center gap-2" aria-label="Etapas do cadastro">
           {PASSOS.map((rotulo, i) => (
             <li key={rotulo} className="flex flex-1 flex-col gap-1.5">
-              <span
-                className={
-                  i <= passo ? "h-1.5 rounded-full bg-primary" : "h-1.5 rounded-full bg-muted"
-                }
-              />
+              <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <span
+                  className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out"
+                  style={{ width: i <= passo ? "100%" : "0%" }}
+                />
+              </span>
               <span
                 className={
                   i <= passo
-                    ? "text-[11px] font-semibold text-primary"
-                    : "text-[11px] text-muted-foreground"
+                    ? "text-[11px] font-semibold text-primary motion-safe:transition-colors motion-safe:duration-300"
+                    : "text-[11px] text-muted-foreground motion-safe:transition-colors motion-safe:duration-300"
                 }
               >
                 {i + 1}. {rotulo}
@@ -142,7 +150,13 @@ function Cadastro() {
           ))}
         </ol>
 
-        <div className="mt-8">
+        <div
+          key={passo}
+          className={cn(
+            "mt-8 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300",
+            avancou ? "motion-safe:slide-in-from-right-6" : "motion-safe:slide-in-from-left-6",
+          )}
+        >
           {passo === 0 ? (
             <section>
               <h1 className="text-2xl">Boas-vindas! O que você vai fazer aqui?</h1>

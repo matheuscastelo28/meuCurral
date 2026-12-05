@@ -19,6 +19,8 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/AppShell";
+import { BarrasEsqueleto, ListaEsqueleto } from "@/components/Esqueletos";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { useFazenda } from "@/hooks/use-fazenda";
@@ -179,7 +181,10 @@ function Inicio() {
           Ver calendário
         </Link>
       </div>
-      {(resumo.data?.atrasados.length ?? 0) === 0 && (resumo.data?.proximos.length ?? 0) === 0 ? (
+      {resumo.isPending ? (
+        <ListaEsqueleto linhas={2} className="mt-4 border-0" />
+      ) : (resumo.data?.atrasados.length ?? 0) === 0 &&
+        (resumo.data?.proximos.length ?? 0) === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
           Nada nos próximos 30 dias. O que estiver mais longe fica no calendário.
         </p>
@@ -240,7 +245,7 @@ function Inicio() {
         onFechar={() => setCumprindo(null)}
       />
       <FaixaAvisos />
-      {animais.length === 0 && !resumo.isLoading ? (
+      {animais.length === 0 && !resumo.isPending ? (
         <EmptyState
           icon={Beef}
           titulo="Cadastre o primeiro animal"
@@ -267,6 +272,7 @@ function Inicio() {
               icon={Beef}
               rotulo="Cabeças no rebanho"
               valor={String(animaisAtivos.length)}
+              carregando={resumo.isPending}
               detalhe={ambasAtividades ? `${qtdBovinos} bovinos · ${qtdOvinos} ovinos` : undefined}
             />
             <Link to="/engorda" className="block h-full">
@@ -274,6 +280,7 @@ function Inicio() {
                 icon={Weight}
                 rotulo="Em confinamento"
                 valor={String(animais.filter((a) => a.status === "engorda").length)}
+                carregando={resumo.isPending}
               />
             </Link>
             {soOvino ? null : (
@@ -281,6 +288,7 @@ function Inicio() {
                 icon={Milk}
                 rotulo="Leite hoje"
                 valor={`${(resumo.data?.leiteHoje ?? 0).toLocaleString("pt-BR")} L`}
+                carregando={resumo.isPending}
               />
             )}
             <Link to="/financeiro" className="block h-full">
@@ -288,6 +296,7 @@ function Inicio() {
                 icon={TrendingUp}
                 rotulo="Recebido"
                 valor={moeda(financeiroResumo.data?.recebido)}
+                carregando={financeiroResumo.isLoading || !fazendaId}
                 tom="ok"
                 detalhe="total já recebido"
               />
@@ -297,6 +306,7 @@ function Inicio() {
                 icon={TrendingDown}
                 rotulo="Despesas"
                 valor={moeda(financeiroResumo.data?.despesas)}
+                carregando={financeiroResumo.isLoading || !fazendaId}
                 tom="alerta"
                 detalhe="total já pago"
               />
@@ -327,22 +337,26 @@ function Inicio() {
           <div className={cn("grid gap-4", !temAtrasados && "lg:grid-cols-2")}>
             <section className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-base font-semibold">Distribuição do rebanho</h2>
-              <ul className="mt-4 space-y-3">
-                {Object.entries(porCategoria).map(([cat, qtd]) => (
-                  <li key={cat}>
-                    <div className="flex justify-between text-sm">
-                      <span>{rotuloCategoria(cat)}</span>
-                      <span className="font-semibold">{qtd}</span>
-                    </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full bg-primary"
-                        style={{ width: `${(qtd / animaisAtivos.length) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {resumo.isPending ? (
+                <BarrasEsqueleto />
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {Object.entries(porCategoria).map(([cat, qtd]) => (
+                    <li key={cat}>
+                      <div className="flex justify-between text-sm">
+                        <span>{rotuloCategoria(cat)}</span>
+                        <span className="font-semibold">{qtd}</span>
+                      </div>
+                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full bg-primary"
+                          style={{ width: `${(qtd / animaisAtivos.length) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             {temAtrasados ? null : compromissos}
@@ -406,6 +420,7 @@ function Cartao({
   icon: Icon,
   rotulo,
   valor,
+  carregando,
   tom,
   detalhe,
   className,
@@ -413,6 +428,8 @@ function Cartao({
   icon: LucideIcon;
   rotulo: string;
   valor: string;
+  /** Enquanto os dados chegam, mostra um esqueleto em vez de "0". */
+  carregando?: boolean | undefined;
   tom?: "ok" | "alerta";
   detalhe?: string | undefined;
   className?: string | undefined;
@@ -430,15 +447,22 @@ function Cartao({
         </span>
         <p className="min-w-0 text-xs leading-tight text-muted-foreground">{rotulo}</p>
       </div>
-      <p
-        className={cn(
-          "mt-2 font-display text-lg leading-tight font-extrabold tabular-nums break-words sm:text-2xl",
-          tom === "ok" && "text-success",
-          tom === "alerta" && "text-destructive",
-        )}
-      >
-        {valor}
-      </p>
+      {carregando ? (
+        <div role="status" aria-busy="true" className="mt-2 flex h-7 items-center sm:h-8">
+          <span className="sr-only">Carregando…</span>
+          <Skeleton className="h-5 w-16 sm:h-6 sm:w-20" />
+        </div>
+      ) : (
+        <p
+          className={cn(
+            "mt-2 font-display text-lg leading-tight font-extrabold tabular-nums break-words sm:text-2xl",
+            tom === "ok" && "text-success",
+            tom === "alerta" && "text-destructive",
+          )}
+        >
+          {valor}
+        </p>
+      )}
       {detalhe ? (
         <p className="mt-auto pt-1 text-[11px] leading-tight text-muted-foreground">{detalhe}</p>
       ) : null}

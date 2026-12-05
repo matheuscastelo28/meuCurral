@@ -27,7 +27,23 @@ function Autenticado() {
     }
   }, []);
   useEstagiosAutomaticos(fazenda?.atividades?.length ? fazenda.id : undefined);
-  if (isLoading) return null;
+  // Enquanto a fazenda chega, um logo discreto em vez de tela em branco.
+  if (isLoading) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        className="flex min-h-screen items-center justify-center bg-background"
+      >
+        <span className="sr-only">Carregando…</span>
+        <img
+          src="/logo-icon.png"
+          alt=""
+          className="size-12 animate-pulse motion-reduce:animate-none"
+        />
+      </div>
+    );
+  }
   if (fazenda && (!fazenda.atividades || fazenda.atividades.length === 0)) {
     return <EscolherAtividade fazenda={fazenda} />;
   }

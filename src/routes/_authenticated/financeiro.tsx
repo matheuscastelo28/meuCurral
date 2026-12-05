@@ -6,6 +6,7 @@ import { Ban, CircleCheck, FileText, Pencil, Plus, Trash2, Undo2, Wallet } from 
 import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { AppShell } from "@/components/AppShell";
+import { ListaEsqueleto } from "@/components/Esqueletos";
 import { CampoFiltro, CLASSE_SELECT_FILTRO, PainelFiltros } from "@/components/PainelFiltros";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -1207,7 +1208,9 @@ function Financeiro() {
         </DialogContent>
       </Dialog>
 
-      {linhasFinanceiras.length === 0 ? (
+      {lancamentos.isPending ? (
+        <ListaEsqueleto linhas={6} />
+      ) : linhasFinanceiras.length === 0 ? (
         <EmptyState
           icon={Wallet}
           titulo="Nenhum lançamento"

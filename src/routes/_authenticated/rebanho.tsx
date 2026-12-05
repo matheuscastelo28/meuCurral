@@ -5,6 +5,7 @@ import { ArrowLeft, Beef, ChevronRight, Plus, Search, Syringe, Users, X } from "
 import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { AppShell } from "@/components/AppShell";
+import { GradeEsqueleto } from "@/components/Esqueletos";
 import { EmptyState } from "@/components/EmptyState";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
 import { DialogManejoSanitario } from "@/components/DialogManejoSanitario";
@@ -884,7 +885,9 @@ function Rebanho() {
         </CampoFiltro>
       </PainelFiltros>
 
-      {lista.length === 0 ? (
+      {animais.isPending ? (
+        <GradeEsqueleto />
+      ) : lista.length === 0 ? (
         <EmptyState
           icon={Beef}
           titulo={

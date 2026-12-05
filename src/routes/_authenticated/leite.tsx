@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { CATEGORIAS_BOVINO } from "@/lib/especies";
 import { AppShell } from "@/components/AppShell";
+import { ListaEsqueleto } from "@/components/Esqueletos";
 import { CartaoConfig } from "@/components/config/CartaoConfig";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -984,7 +985,9 @@ function Leite() {
           <div className="border-b border-border px-4 py-3 text-sm font-semibold">
             Últimos registros
           </div>
-          {registrosLeite.length === 0 ? (
+          {registros.isPending ? (
+            <ListaEsqueleto linhas={4} className="rounded-none border-0" />
+          ) : registrosLeite.length === 0 ? (
             <div className="p-4">
               <EmptyState
                 icon={Milk}
