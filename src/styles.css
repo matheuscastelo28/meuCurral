@@ -213,3 +213,24 @@
   transition-duration: 220ms;
   transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+/* Destaque curto de um item recém-criado (animal, lançamento, lote): o fundo
+   e um contorno suave voltam ao normal sozinhos. Sem animação, fica só o
+   fundo, até a classe sair. */
+@keyframes destaque-novo {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+}
+
+@utility destaque-novo {
+  animation: destaque-novo 1.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destaque-novo {
+    animation: none;
+    background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+  }
+}

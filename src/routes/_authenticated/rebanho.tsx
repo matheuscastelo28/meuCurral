@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { AppShell } from "@/components/AppShell";
 import { GradeEsqueleto } from "@/components/Esqueletos";
+import { cn } from "@/lib/utils";
+import { useDestaqueNovos } from "@/hooks/use-destaque-novos";
 import { EmptyState } from "@/components/EmptyState";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
 import { DialogManejoSanitario } from "@/components/DialogManejoSanitario";
@@ -262,6 +264,10 @@ function Rebanho() {
       return data;
     },
   });
+  const animaisNovos = useDestaqueNovos(
+    animais.data?.map((a) => a.id),
+    fazenda?.id,
+  );
 
   // Rebanho mostra só quem está na fazenda. Vendidos e mortos ficam numa
   // tela à parte (?saidas=1), aberta por um link discreto no fim da lista:
@@ -913,7 +919,13 @@ function Rebanho() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((a) => (
-            <article key={a.id} className="rounded-xl border border-border bg-card p-4">
+            <article
+              key={a.id}
+              className={cn(
+                "rounded-xl border border-border bg-card p-4",
+                animaisNovos.has(a.id) && "destaque-novo",
+              )}
+            >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-base font-semibold">{a.nome}</h2>

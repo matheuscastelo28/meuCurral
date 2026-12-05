@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useFazenda, useLimitePlano } from "@/hooks/use-fazenda";
+import { useDestaqueNovos } from "@/hooks/use-destaque-novos";
 import { planoMinimoDo } from "@/lib/planos";
 import { useIndicesEngorda } from "@/hooks/use-indices-engorda";
 import {
@@ -513,6 +514,11 @@ function Engorda() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- paraUnidade só depende de soOvino, já listado
   }, [animaisFiltrados, pesagensPorAnimal, despesasLote.data, precoVigente, hoje, soOvino]);
 
+  const lotesNovos = useDestaqueNovos(
+    animais.isPending ? undefined : lotes.map((l) => l.nome),
+    fazenda?.id,
+  );
+
   const [loteSelecionado, setLoteSelecionado] = useState<string | null>(null);
   useEffect(() => {
     if (!loteSelecionado && lotes.length > 0) setLoteSelecionado(lotes[0]!.nome);
@@ -848,11 +854,12 @@ function Engorda() {
                   key={lote.nome}
                   type="button"
                   onClick={() => setLoteSelecionado(lote.nome)}
-                  className={
+                  className={cn(
                     lote.nome === loteSelecionado
                       ? "rounded-xl border-2 border-primary bg-card p-4 text-left transicao-suave"
-                      : "rounded-xl border border-border bg-card p-4 text-left transicao-suave hover:border-primary/40"
-                  }
+                      : "rounded-xl border border-border bg-card p-4 text-left transicao-suave hover:border-primary/40",
+                    lotesNovos.has(lote.nome) && "destaque-novo",
+                  )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{lote.nome}</span>

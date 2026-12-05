@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { db } from "@/lib/local-db";
 import { AppShell } from "@/components/AppShell";
 import { ListaEsqueleto } from "@/components/Esqueletos";
+import { useDestaqueNovos } from "@/hooks/use-destaque-novos";
 import { CampoFiltro, CLASSE_SELECT_FILTRO, PainelFiltros } from "@/components/PainelFiltros";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -423,6 +424,15 @@ function Financeiro() {
     }));
     return [...doLancamentos, ...doContas].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
   }, [lancamentos.data, contasComDados, hoje]);
+
+  const linhasNovas = useDestaqueNovos(
+    lancamentos.isPending
+      ? undefined
+      : linhasFinanceiras.map((l) =>
+          l.kind === "lancamento" ? `l-${l.lancamento.id}` : `c-${l.conta.id}`,
+        ),
+    fazenda?.id,
+  );
 
   const filtroAtivo = filtroTipo !== "todos" || filtroStatus !== "todos" || filtroData !== "";
   const linhasFiltradas = linhasFinanceiras.filter(
@@ -1276,7 +1286,10 @@ function Financeiro() {
                 linha.kind === "lancamento" ? (
                   <li
                     key={`l-${linha.lancamento.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 p-4"
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3 p-4",
+                      linhasNovas.has(`l-${linha.lancamento.id}`) && "destaque-novo",
+                    )}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       {linha.lancamento.status === "a_receber" ||
@@ -1332,7 +1345,10 @@ function Financeiro() {
                 ) : (
                   <li
                     key={`c-${linha.conta.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 p-4"
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3 p-4",
+                      linhasNovas.has(`c-${linha.conta.id}`) && "destaque-novo",
+                    )}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
