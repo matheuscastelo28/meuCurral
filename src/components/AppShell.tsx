@@ -147,7 +147,7 @@ export function AppShell({
     <div className="min-h-screen bg-background md:flex">
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transicao-suave md:flex",
+          "sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-border bg-card transicao-suave md:flex",
           colapsada ? "w-[72px]" : "w-64",
         )}
       >
