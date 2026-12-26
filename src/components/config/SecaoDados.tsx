@@ -43,8 +43,8 @@ export function SecaoDados() {
     if (!fazenda) return;
     setExportando(true);
     try {
-      await exportarDadosDaFazenda(fazenda.id, fazenda.nome);
-      toast.success("Download iniciado: uma planilha por módulo.");
+      const r = await exportarDadosDaFazenda(fazenda.id, fazenda.nome);
+      if (r === "iniciado") toast.success("Download iniciado: uma planilha por módulo.");
     } catch {
       toast.error("Não conseguimos gerar o arquivo agora.");
     } finally {
@@ -56,8 +56,8 @@ export function SecaoDados() {
     if (!fazenda) return;
     setExportandoReceitas(true);
     try {
-      await exportarReceitasExcel(fazenda.id, fazenda.nome);
-      toast.success("Download iniciado: planilha de receitas em Excel.");
+      const r = await exportarReceitasExcel(fazenda.id, fazenda.nome);
+      if (r === "iniciado") toast.success("Download iniciado: planilha de receitas em Excel.");
     } catch {
       toast.error("Não conseguimos gerar o arquivo agora.");
     } finally {

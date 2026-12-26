@@ -1,4 +1,5 @@
 import type { jsPDF } from "jspdf";
+import { baixarArquivo, compartilharArquivoNativo, temArquivosNativo } from "@/lib/baixar-arquivo";
 import { dataCurta, moeda } from "@/lib/formato";
 import type { Relatorio } from "@/lib/relatorio";
 
@@ -338,6 +339,10 @@ function posicaoFinal(doc: jsPDF): number {
  * e-mail, salvar em arquivos) quando disponível; senão, download direto.
  */
 export async function entregarPDF(blob: Blob, nomeArquivo: string, compartilhar: boolean) {
+  if (compartilhar && temArquivosNativo()) {
+    await compartilharArquivoNativo(blob, nomeArquivo);
+    return;
+  }
   const arquivo = new File([blob], nomeArquivo, { type: "application/pdf" });
   if (
     compartilhar &&
@@ -351,17 +356,11 @@ export async function entregarPDF(blob: Blob, nomeArquivo: string, compartilhar:
       if ((erro as Error).name === "AbortError") return;
     }
   }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nomeArquivo;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  await baixarArquivo(blob, nomeArquivo);
 }
 
 export function podeCompartilharArquivo() {
+  if (temArquivosNativo()) return true;
   if (typeof navigator === "undefined" || !navigator.canShare) return false;
   try {
     return navigator.canShare({

@@ -18,6 +18,8 @@ const config: CapacitorConfig = {
     // esperado e o Capacitor abre no navegador externo em vez de manter no
     // app. Por isso aponta direto para o host final, sem passar pelo redirect.
     url: "https://www.curralonline.com",
+    // Abre direto na fazenda; sem sessão, o próprio sistema leva para o login.
+    appStartPath: "/inicio",
     cleartext: false,
     // Página local (public/offline.html) mostrada quando o site não carrega.
     errorPath: "offline.html",

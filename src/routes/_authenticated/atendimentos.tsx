@@ -116,7 +116,7 @@ function Atendimentos() {
           ),
         },
       ]);
-      baixarBytesXLSX(`relatorio-veterinario-${r.mes}.xlsx`, bytes);
+      await baixarBytesXLSX(`relatorio-veterinario-${r.mes}.xlsx`, bytes);
     } catch {
       toast.error("Não conseguimos gerar a planilha agora.");
     }

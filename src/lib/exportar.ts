@@ -1,5 +1,6 @@
 import { zipSync, strToU8 } from "fflate";
 import { db } from "@/lib/local-db";
+import { baixarArquivo } from "@/lib/baixar-arquivo";
 import { baixarXLSX } from "@/lib/xlsx";
 import { dataCurta, hojeISO } from "@/lib/formato";
 import { statusExibicaoConta, statusUnificadoLancamento } from "@/lib/parcelamento";
@@ -55,17 +56,12 @@ export async function exportarDadosDaFazenda(fazendaId: string, nomeFazenda: str
   }
   const zip = zipSync(arquivos, { level: 6 });
   const blob = new Blob([zip as unknown as BlobPart], { type: "application/zip" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
   const slug =
     nomeFazenda
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || "fazenda";
-  link.href = url;
-  link.download = `dados-${slug}.zip`;
-  link.click();
-  URL.revokeObjectURL(url);
+  return baixarArquivo(blob, `dados-${slug}.zip`);
 }
 
 export async function apagarRegistrosDaFazenda(fazendaId: string) {
@@ -178,5 +174,5 @@ export async function exportarReceitasExcel(fazendaId: string, nomeFazenda: stri
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || "fazenda";
-  baixarXLSX(`receitas-${slug}.xlsx`, "Receitas", COLUNAS_RECEITAS, linhas);
+  return baixarXLSX(`receitas-${slug}.xlsx`, "Receitas", COLUNAS_RECEITAS, linhas);
 }
