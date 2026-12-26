@@ -36,7 +36,10 @@
 </main>
 <script>
   // Dentro do app esta página roda em "localhost"; o sistema fica em outro endereço.
-  var destino = location.hostname === "localhost" ? "https://www.curralonline.com/inicio" : "/";
+  var site = /CurralPreview/.test(navigator.userAgent)
+    ? "https://meu-curral-git-appandroid-matheus-castelo-s-projects.vercel.app"
+    : "https://www.curralonline.com";
+  var destino = location.hostname === "localhost" ? site + "/inicio" : "/";
   var botao = document.getElementById("tentar");
   var aviso = document.getElementById("status");
 

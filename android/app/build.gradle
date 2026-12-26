@@ -17,6 +17,13 @@ android {
         }
     }
     buildTypes {
+        // App de teste "Curral Preview": abre a branch app_android na Vercel e convive com
+        // o app normal. Endereço em src/preview/assets. Gerar: gradlew assemblePreview
+        preview {
+            initWith debug
+            applicationIdSuffix ".preview"
+            matchingFallbacks = ["debug"]
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

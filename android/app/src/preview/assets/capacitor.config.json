@@ -1,0 +1,15 @@
+{
+	"appId": "com.curralonline.app.preview",
+	"appName": "Curral Preview",
+	"webDir": ".output/public",
+	"android": {
+		"appendUserAgent": "CurralPreview"
+	},
+	"server": {
+		"url": "https://meu-curral-git-appandroid-matheus-castelo-s-projects.vercel.app",
+		"appStartPath": "/inicio",
+		"cleartext": false,
+		"errorPath": "offline.html",
+		"allowNavigation": ["*.vercel.app", "vercel.com", "*.vercel.com", "github.com"]
+	}
+}
