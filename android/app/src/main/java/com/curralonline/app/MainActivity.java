@@ -50,6 +50,32 @@ public class MainActivity extends BridgeActivity {
         "}, { passive: true });" +
         "})()";
 
+    /**
+     * Downloads: a WebView ignora o clique em links "blob:" (PDF, Excel, zip). Intercepta
+     * o clique e entrega o arquivo ao ArquivosPlugin. O site novo já chama o plugin
+     * direto (baixar-arquivo.ts); isto cobre a versão publicada que ainda não chama.
+     * Pode sair depois que a app_android for para a main.
+     */
+    private static final String JS_ARQUIVOS =
+        "(function () {" +
+        "if (window.__arquivosApp || !window.Capacitor || !window.Capacitor.nativePromise) return;" +
+        "window.__arquivosApp = true;" +
+        "var clicar = HTMLAnchorElement.prototype.click;" +
+        "HTMLAnchorElement.prototype.click = function () {" +
+        "if (!this.download || this.href.indexOf('blob:') !== 0) return clicar.call(this);" +
+        "var nome = this.download;" +
+        // O fetch começa já: o site pode descartar o endereço logo depois do clique.
+        "fetch(this.href).then(function (r) { return r.blob(); }).then(function (blob) {" +
+        "return new Promise(function (ok, falha) {" +
+        "var leitor = new FileReader();" +
+        "leitor.onload = function () { ok({ nome: nome, tipo: blob.type, dados: String(leitor.result).split(',')[1] || '', avisar: true }); };" +
+        "leitor.onerror = function () { falha(leitor.error); };" +
+        "leitor.readAsDataURL(blob); }); })" +
+        ".then(function (arquivo) { return window.Capacitor.nativePromise('Arquivos', 'salvar', arquivo); })" +
+        ".catch(function (erro) { console.error('Download no app', erro); });" +
+        "};" +
+        "})()";
+
     private boolean paginaVisivel = false;
 
     @Override
@@ -70,6 +96,7 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onPageLoaded(WebView view) {
                     view.evaluateJavascript(JS_CABECALHO, null);
+                    view.evaluateJavascript(JS_ARQUIVOS, null);
                 }
             }
         );

@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
@@ -37,6 +38,7 @@ public class ArquivosPlugin extends Plugin {
                 .putExtra(Intent.EXTRA_TITLE, temporario.getName());
             startActivityForResult(call, intent, "aoEscolherLocal");
         } catch (Exception erro) {
+            avisar(call, "Não foi possível salvar o arquivo.");
             call.reject("Não foi possível salvar o arquivo.", erro);
         }
     }
@@ -57,8 +59,10 @@ public class ArquivosPlugin extends Plugin {
             byte[] bloco = new byte[64 * 1024];
             int lidos;
             while ((lidos = entrada.read(bloco)) > 0) saida.write(bloco, 0, lidos);
+            avisar(call, "Arquivo salvo no celular.");
             call.resolve(new JSObject().put("salvo", true));
         } catch (Exception erro) {
+            avisar(call, "Não foi possível salvar o arquivo.");
             call.reject("Não foi possível salvar o arquivo.", erro);
         }
     }
@@ -78,6 +82,12 @@ public class ArquivosPlugin extends Plugin {
         } catch (Exception erro) {
             call.reject("Não foi possível compartilhar o arquivo.", erro);
         }
+    }
+
+    /** Aviso do próprio Android, só quando a página pede (o site novo mostra o dele). */
+    private void avisar(PluginCall call, String texto) {
+        if (!Boolean.TRUE.equals(call.getBoolean("avisar", false))) return;
+        getActivity().runOnUiThread(() -> Toast.makeText(getContext(), texto, Toast.LENGTH_LONG).show());
     }
 
     private static String tipo(PluginCall call) {
