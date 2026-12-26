@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportarErro } from "../lib/relato-erros";
 import { db } from "@/lib/local-db";
 import { Toaster } from "@/components/ui/sonner";
+import { AvisoSemInternet } from "@/components/AvisoSemInternet";
 
 function NotFoundComponent() {
   return (
@@ -137,6 +138,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster position="top-center" richColors />
+      <AvisoSemInternet />
     </QueryClientProvider>
   );
 }

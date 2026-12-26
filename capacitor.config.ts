@@ -19,6 +19,8 @@ const config: CapacitorConfig = {
     // app. Por isso aponta direto para o host final, sem passar pelo redirect.
     url: "https://www.curralonline.com",
     cleartext: false,
+    // Página local (public/offline.html) mostrada quando o site não carrega.
+    errorPath: "offline.html",
     allowNavigation: ["curralonline.com", "www.curralonline.com"],
   },
 };
