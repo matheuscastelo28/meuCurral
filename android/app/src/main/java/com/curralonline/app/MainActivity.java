@@ -28,6 +28,28 @@ public class MainActivity extends BridgeActivity {
         "return /^\\/(inicio|auth)?\\/?$/.test(location.pathname) ? 'minimizar' : 'voltar';" +
         "})()";
 
+    /**
+     * Cabeçalho some ao deslizar para baixo e volta ao deslizar para cima. O site faz o
+     * mesmo em use-cabecalho-oculto.ts; isto cobre a versão publicada que ainda não tem
+     * o recurso e não age quando ele existe (classe com "focus-visible"). Pode sair
+     * depois que a app_android for para a main.
+     */
+    private static final String JS_CABECALHO =
+        "(function () {" +
+        "if (window.__cabecalhoApp) return; window.__cabecalhoApp = true;" +
+        "var anterior = window.scrollY;" +
+        "window.addEventListener('scroll', function () {" +
+        "var h = document.querySelector('header.sticky');" +
+        "if (!h || h.className.indexOf('focus-visible') >= 0) return;" +
+        "var y = window.scrollY;" +
+        "if (y <= 64) { h.style.transform = ''; anterior = y; return; }" +
+        "if (Math.abs(y - anterior) < 8) return;" +
+        "h.style.transition = 'transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1)';" +
+        "h.style.transform = y > anterior ? 'translateY(-100%)' : '';" +
+        "anterior = y;" +
+        "}, { passive: true });" +
+        "})()";
+
     private boolean paginaVisivel = false;
 
     @Override
@@ -43,6 +65,11 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onPageCommitVisible(WebView view, String url) {
                     paginaVisivel = true;
+                }
+
+                @Override
+                public void onPageLoaded(WebView view) {
+                    view.evaluateJavascript(JS_CABECALHO, null);
                 }
             }
         );
