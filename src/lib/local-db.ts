@@ -54,7 +54,10 @@ import {
   salvarAssinaturaPush,
   removerAssinaturaPush,
   testarPush,
+  salvarAparelhoApp,
+  removerAparelhoApp,
 } from "@/lib/push.functions";
+import { guardarTokenAparelho, tokenAparelhoSalvo } from "@/lib/push-app";
 import {
   minhasFazendas,
   listarEquipe,
@@ -393,6 +396,13 @@ const auth = {
   },
 
   async signOut(opcoes?: { scope?: string }) {
+    // App Android: quem saiu da conta deixa de receber os avisos dela neste
+    // celular. Ao entrar de novo, o app se cadastra sozinho.
+    const aparelho = tokenAparelhoSalvo();
+    if (aparelho) {
+      await removerAparelhoApp({ data: { token: tokenSessao(), aparelho } }).catch(() => null);
+      guardarTokenAparelho(null);
+    }
     await sair({
       data: { token: tokenSessao(), escopo: opcoes?.scope === "global" ? "global" : "local" },
     });
@@ -566,8 +576,17 @@ export const db = {
     },
   },
   push: {
-    status(endpoint?: string | null) {
-      return statusPush({ data: { token: tokenSessao(), endpoint: endpoint ?? null } });
+    status(endpoint?: string | null, aparelho?: string | null) {
+      return statusPush({
+        data: { token: tokenSessao(), endpoint: endpoint ?? null, aparelho: aparelho ?? null },
+      });
+    },
+    /** App Android: token do Firebase deste celular. */
+    salvarAparelho(aparelho: string) {
+      return salvarAparelhoApp({ data: { token: tokenSessao(), aparelho } });
+    },
+    removerAparelho(aparelho: string) {
+      return removerAparelhoApp({ data: { token: tokenSessao(), aparelho } });
     },
     salvar(params: { endpoint: string; p256dh: string; auth: string; userAgent?: string | null }) {
       return salvarAssinaturaPush({ data: { token: tokenSessao(), ...params } });

@@ -5,6 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { db } from "@/lib/local-db";
+import { cadastrarAparelhoDoApp } from "@/hooks/use-push-app";
+import {
+  appTemPush,
+  guardarTokenAparelho,
+  marcarAvisosDesligados,
+  noAppAndroid,
+  pedirPermissaoDoApp,
+  permissaoDoApp,
+  tokenAparelhoSalvo,
+} from "@/lib/push-app";
 
 function chaveParaBytes(base64: string): Uint8Array<ArrayBuffer> {
   const pad = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -21,7 +31,8 @@ function paraBase64(buf: ArrayBuffer | null): string {
   return btoa(s);
 }
 
-type Estado = "carregando" | "sem-suporte" | "ios-instalar" | "bloqueado" | "inativo" | "ativo";
+type Estado =
+  "carregando" | "sem-suporte" | "ios-instalar" | "app-antigo" | "bloqueado" | "inativo" | "ativo";
 
 /** Avisos fora do sistema: e-mail das 6h (switch, salvo junto das preferências) e notificação no celular. */
 export function AvisosForaDoSistema({
@@ -37,6 +48,17 @@ export function AvisosForaDoSistema({
 
   async function atualizar() {
     if (typeof window === "undefined") return;
+    if (noAppAndroid()) {
+      if (!appTemPush()) {
+        setEstado("app-antigo");
+        return;
+      }
+      const { data } = await db.push.status(null, tokenAparelhoSalvo());
+      if (data) setLiberado(data.liberado);
+      if ((await permissaoDoApp()) === "denied") setEstado("bloqueado");
+      else setEstado(data?.ativo ? "ativo" : "inativo");
+      return;
+    }
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const instalado =
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -65,6 +87,21 @@ export function AvisosForaDoSistema({
   async function ativar() {
     setOcupado(true);
     try {
+      if (appTemPush()) {
+        if ((await pedirPermissaoDoApp()) !== "granted") {
+          setEstado("bloqueado");
+          return;
+        }
+        const erro = await cadastrarAparelhoDoApp();
+        if (erro) {
+          toast.error(erro);
+          return;
+        }
+        marcarAvisosDesligados(false);
+        setEstado("ativo");
+        toast.success("Notificações ativadas neste aparelho.");
+        return;
+      }
       const permissao = await Notification.requestPermission();
       if (permissao !== "granted") {
         setEstado(permissao === "denied" ? "bloqueado" : "inativo");
@@ -103,6 +140,21 @@ export function AvisosForaDoSistema({
   async function desativar() {
     setOcupado(true);
     try {
+      if (appTemPush()) {
+        const aparelho = tokenAparelhoSalvo();
+        if (aparelho) {
+          const { error } = await db.push.removerAparelho(aparelho);
+          if (error) {
+            toast.error(error.message);
+            return;
+          }
+        }
+        guardarTokenAparelho(null);
+        marcarAvisosDesligados(true);
+        setEstado("inativo");
+        toast.success("Notificações desativadas neste aparelho.");
+        return;
+      }
       const reg = await navigator.serviceWorker.getRegistration("/sw.js");
       const sub = await reg?.pushManager.getSubscription();
       if (sub) {
@@ -130,7 +182,7 @@ export function AvisosForaDoSistema({
       // app desinstalado), a tela volta a oferecer "Ativar neste aparelho".
       await atualizar();
       toast.error(
-        "O teste não chegou. Toque em “Desativar neste aparelho” e ative de novo; se continuar, confira se as notificações do site estão liberadas.",
+        `O teste não chegou. Toque em “Desativar neste aparelho” e ative de novo; se continuar, confira se as notificações do ${noAppAndroid() ? "app" : "site"} estão liberadas.`,
         { duration: 8000 },
       );
     }
@@ -141,7 +193,10 @@ export function AvisosForaDoSistema({
       "Este navegador não recebe notificações. Use o Chrome (Android) ou o Safari 16.4+.",
     "ios-instalar":
       "No iPhone, primeiro adicione o Curral Online à tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá.",
-    bloqueado: "As notificações estão bloqueadas neste navegador. Libere nas permissões do site.",
+    "app-antigo": "Atualize o aplicativo Curral Online para receber notificações.",
+    bloqueado: noAppAndroid()
+      ? "As notificações estão bloqueadas. Libere em Configurações do Android → Apps → Curral Online → Notificações e abra o app de novo."
+      : "As notificações estão bloqueadas neste navegador. Libere nas permissões do site.",
   };
 
   return (

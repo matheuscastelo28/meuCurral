@@ -11,5 +11,8 @@
 		"cleartext": false,
 		"errorPath": "offline.html",
 		"allowNavigation": ["*.vercel.app", "vercel.com", "*.vercel.com", "github.com"]
+	},
+	"plugins": {
+		"PushNotifications": { "presentationOptions": ["alert", "sound"] }
 	}
 }

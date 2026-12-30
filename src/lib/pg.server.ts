@@ -505,6 +505,14 @@ create table if not exists push_assinaturas (
   created_at timestamptz not null default now()
 );
 create index if not exists idx_push_usuario on push_assinaturas(user_id);
+-- Um celular com o app Android inscrito nas notificações (token do Firebase).
+create table if not exists push_aparelhos_app (
+  token text primary key,
+  user_id uuid not null references usuarios(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_push_app_usuario on push_aparelhos_app(user_id);
 -- Aviso do dia já enviado (por pessoa e canal): a tarefa agendada pode rodar
 -- de novo sem mandar duas vezes.
 create table if not exists avisos_enviados (

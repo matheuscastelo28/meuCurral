@@ -1,6 +1,6 @@
 /**
- * Notificações push (Web Push) para o celular/navegador. O par de chaves VAPID
- * nasce na primeira vez que é preciso e fica na tabela config_servidor, então
+ * Notificações push para o navegador (Web Push) e para o app Android (Firebase,
+ * ver push-fcm.server.ts). O par de chaves VAPID do Web Push nasce na primeira vez que é preciso e fica na tabela config_servidor, então
  * não depende de variável de ambiente.
  */
 import * as webpushNs from "web-push";
@@ -33,8 +33,47 @@ export async function chavesVapid(sql: Sql): Promise<{ publica: string; privada:
 
 export type PayloadPush = { titulo: string; corpo: string; url: string };
 
+/** A pessoa tem algum navegador ou app inscrito? */
+export async function temAparelhoInscrito(sql: Sql, userId: string): Promise<boolean> {
+  const l: { tem: boolean }[] = await sql`
+    select exists (select 1 from push_assinaturas where user_id = ${userId})
+        or exists (select 1 from push_aparelhos_app where user_id = ${userId}) as tem`;
+  return l[0]?.tem ?? false;
+}
+
 /** Manda a notificação para todos os aparelhos da pessoa. Devolve quantos receberam. */
 export async function enviarPush(sql: Sql, userId: string, payload: PayloadPush): Promise<number> {
+  const [navegadores, apps] = await Promise.all([
+    enviarParaNavegadores(sql, userId, payload),
+    enviarParaApps(sql, userId, payload),
+  ]);
+  return navegadores + apps;
+}
+
+async function enviarParaApps(sql: Sql, userId: string, payload: PayloadPush): Promise<number> {
+  const aparelhos: { token: string }[] = await sql`
+    select token from push_aparelhos_app where user_id = ${userId}`;
+  if (aparelhos.length === 0) return 0;
+  const { contaFirebase, enviarFcm } = await import("./push-fcm.server");
+  const conta = contaFirebase();
+  if (!conta) {
+    console.error("Push do app não enviado: FIREBASE_SERVICE_ACCOUNT ausente ou inválida.");
+    return 0;
+  }
+  let entregues = 0;
+  for (const { token } of aparelhos) {
+    const r = await enviarFcm(conta, token, payload);
+    if (r === "entregue") entregues++;
+    else if (r === "invalido") await sql`delete from push_aparelhos_app where token = ${token}`;
+  }
+  return entregues;
+}
+
+async function enviarParaNavegadores(
+  sql: Sql,
+  userId: string,
+  payload: PayloadPush,
+): Promise<number> {
   const aparelhos: { id: string; endpoint: string; p256dh: string; auth: string }[] = await sql`
     select id, endpoint, p256dh, auth from push_assinaturas where user_id = ${userId}`;
   if (aparelhos.length === 0) return 0;

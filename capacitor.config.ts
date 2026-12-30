@@ -25,6 +25,10 @@ const config: CapacitorConfig = {
     errorPath: "offline.html",
     allowNavigation: ["curralonline.com", "www.curralonline.com"],
   },
+  plugins: {
+    // Mostra o aviso também com o app aberto.
+    PushNotifications: { presentationOptions: ["alert", "sound"] },
+  },
 };
 
 export default config;
