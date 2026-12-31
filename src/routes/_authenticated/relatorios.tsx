@@ -225,7 +225,7 @@ function Relatorios() {
         import("@/lib/relatorio-xlsx"),
         import("@/lib/xlsx"),
       ]);
-      baixarBytesXLSX(`${nomeBase()}.xlsx`, gerarRelatorioXLSX(relatorio, cabecalho()));
+      await baixarBytesXLSX(`${nomeBase()}.xlsx`, gerarRelatorioXLSX(relatorio, cabecalho()));
     } catch {
       toast.error("Não conseguimos gerar a planilha agora. Tente novamente.");
     } finally {

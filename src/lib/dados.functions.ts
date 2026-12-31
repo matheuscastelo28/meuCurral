@@ -1057,6 +1057,8 @@ export const sair = createServerFn({ method: "POST" })
           const userId = await usuarioIdDaSessao(sql, data.token);
           if (userId) {
             await sql`delete from sessoes where user_id = ${userId}`;
+            // Os celulares com o app também param de receber os avisos da conta.
+            await sql`delete from push_aparelhos_app where user_id = ${userId}`;
           } else {
             await sql`delete from sessoes where token = ${data.token}`;
           }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mesmo fundo do sistema (cor "background" em src/styles.css). -->
+    <color name="splash_background">#FCFBF7</color>
+</resources>

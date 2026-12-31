@@ -216,8 +216,8 @@ function Privacidade() {
             <>
               <strong className="text-foreground">Avisos e notificações:</strong> sua escolha de
               receber ou não o e-mail diário e, se você ativar a notificação no celular, o endereço
-              técnico que o navegador do aparelho gera para receber os avisos. Ao desativar, esse
-              endereço é apagado.
+              técnico que o navegador ou o app Android gera para receber os avisos. Ao desativar,
+              esse endereço é apagado.
             </>,
             <>
               <strong className="text-foreground">Acesso compartilhado:</strong> quando você convida
@@ -280,7 +280,7 @@ function Privacidade() {
             "Amazon Web Services (AWS) — banco de dados e cópias de segurança.",
             "Resend — envio dos e-mails do serviço, como o código de confirmação.",
             "Mercado Pago — processamento da assinatura e dos pagamentos dos planos.",
-            "Serviço de notificações do navegador do seu aparelho (Google, Apple ou Mozilla, conforme o aparelho) — só se você ativar a notificação no celular; recebe o texto do aviso para entregá-lo.",
+            "Serviço de notificações do seu aparelho (Google Firebase no app Android; Google, Apple ou Mozilla no navegador) — só se você ativar a notificação no celular; recebe o texto do aviso para entregá-lo.",
           ]}
         />
         <p>

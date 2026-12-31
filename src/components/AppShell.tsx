@@ -19,6 +19,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { db } from "@/lib/local-db";
+import { useCabecalhoOculto } from "@/hooks/use-cabecalho-oculto";
 import { useLimitePlano } from "@/hooks/use-fazenda";
 import { usoCabecasTexto } from "@/lib/planos";
 import { SeletorFazenda } from "@/components/SeletorFazenda";
@@ -77,6 +78,7 @@ export function AppShell({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const location = useLocation();
+  const cabecalhoOculto = useCabecalhoOculto();
 
   const [colapsada, setColapsada] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -320,7 +322,13 @@ export function AppShell({
       </aside>
 
       <div className="min-w-0 flex-1 pb-20 md:pb-0">
-        <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur md:hidden">
+        <header
+          className={cn(
+            // Com foco pelo teclado num item do cabeçalho, ele continua à vista.
+            "sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur transicao-suave has-[:focus-visible]:translate-y-0 motion-reduce:transition-none md:hidden",
+            cabecalhoOculto && "-translate-y-full",
+          )}
+        >
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <Link to="/inicio" className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-card">

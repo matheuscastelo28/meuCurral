@@ -25,6 +25,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# Chave da conta de serviço do Firebase (secreta: só na Vercel)
+*firebase-adminsdk*.json
+service-account*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

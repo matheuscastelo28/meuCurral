@@ -3,6 +3,7 @@ import { db } from "@/lib/local-db";
 import { useFazenda } from "@/hooks/use-fazenda";
 import { EscolherAtividade } from "@/components/EscolherAtividade";
 import { useEstagiosAutomaticos } from "@/hooks/use-estagios-automaticos";
+import { usePushApp } from "@/hooks/use-push-app";
 import { useEffect } from "react";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/_authenticated")({
 
 function Autenticado() {
   const { data: fazenda, isLoading } = useFazenda();
+  const { user } = Route.useRouteContext();
+  usePushApp(user.id);
   // Convite aberto antes de entrar/criar a conta: volta pra ele.
   useEffect(() => {
     try {

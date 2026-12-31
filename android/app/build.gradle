@@ -17,6 +17,13 @@ android {
         }
     }
     buildTypes {
+        // App de teste "Curral Preview": abre a branch app_android na Vercel e convive com
+        // o app normal. Endereço em src/preview/assets. Gerar: gradlew assemblePreview
+        preview {
+            initWith debug
+            applicationIdSuffix ".preview"
+            matchingFallbacks = ["debug"]
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -36,6 +43,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Usado pelo NotificacaoService; mesma versão do plugin de push.
+    implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
@@ -44,11 +53,8 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
-}
+// Notificações (Firebase). Precisa de android/app/google-services.json, que fica fora
+// do Git: baixe em console.firebase.google.com > Configurações do projeto > Seus apps.
+// Sem o arquivo a compilação para aqui, porque um APK sem ele fecharia sozinho ao
+// registrar o aparelho.
+apply plugin: 'com.google.gms.google-services'

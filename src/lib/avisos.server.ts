@@ -183,7 +183,7 @@ export async function enviarAvisosDoDia(
     };
   }
   const { enviarAvisoDiarioEmail } = await import("./email.server");
-  const { enviarPush } = await import("./push.server");
+  const { enviarPush, temAparelhoInscrito } = await import("./push.server");
   const { urlDoSistema } = await import("./mercadopago.server");
 
   for (const d of dest) {
@@ -205,9 +205,7 @@ export async function enviarAvisosDoDia(
         }
       } else resumo.jaEnviados++;
     }
-    const temAparelho: { n: number }[] = await sql`
-      select count(*)::int as n from push_assinaturas where user_id = ${d.userId}`;
-    if ((temAparelho[0]?.n ?? 0) > 0) {
+    if (await temAparelhoInscrito(sql, d.userId)) {
       if (await reservar(sql, d.userId, hoje, "push")) {
         const primeiros = d.fazendas
           .flatMap((f) => f.itens)

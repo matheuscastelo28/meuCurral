@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
+import { baixarArquivo } from "@/lib/baixar-arquivo";
 
 /**
  * Gerador de .xlsx (OOXML) sem dependência externa. Reaproveita o fflate (já
@@ -438,14 +439,7 @@ const TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 export function baixarBytesXLSX(nomeArquivo: string, bytes: Uint8Array) {
   const blob = new Blob([bytes as unknown as BlobPart], { type: TIPO_XLSX });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nomeArquivo;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return baixarArquivo(blob, nomeArquivo);
 }
 
 export function baixarXLSX(
@@ -454,5 +448,5 @@ export function baixarXLSX(
   colunas: string[],
   linhas: (string | number | null)[][],
 ) {
-  baixarBytesXLSX(nomeArquivo, construirXLSX(nomeAba, colunas, linhas));
+  return baixarBytesXLSX(nomeArquivo, construirXLSX(nomeAba, colunas, linhas));
 }

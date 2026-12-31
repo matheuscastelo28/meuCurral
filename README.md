@@ -50,6 +50,11 @@ Passos:
 npm run cap:android   # builda o site, sincroniza e abre o projeto no Android Studio
 ```
 
+Antes de compilar, coloque o `google-services.json` do Firebase em `android/app/`
+(fica fora do Git; sem ele a compilação para). Ele precisa ter os dois apps cadastrados no
+mesmo projeto do Firebase: `com.curralonline.app` e `com.curralonline.app.preview` (o app de
+teste "Curral Preview"). O envio usa a variável `FIREBASE_SERVICE_ACCOUNT` na Vercel.
+
 Dentro do Android Studio: `Build → Build Bundle(s) / APK(s) → Build APK(s)` gera um
 APK de teste (não assinado). Para publicar na Play Store, é preciso gerar um AAB
 assinado com uma keystore própria (`Build → Generate Signed Bundle / APK`).

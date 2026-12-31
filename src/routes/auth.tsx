@@ -73,7 +73,8 @@ function Login() {
       }
       navigate({ to: "/inicio", replace: true });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "";
+      // O servidor devolve o erro como objeto simples, não como Error.
+      const msg = (err as { message?: string } | null)?.message ?? "";
       setErro(
         msg.toLowerCase().includes("invalid")
           ? "E-mail ou senha não conferem. Confira e tente de novo."
