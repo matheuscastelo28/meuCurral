@@ -71,7 +71,8 @@ async function tokenDeAcesso(conta: ContaServico): Promise<string> {
 }
 
 /** "invalido": o app foi desinstalado ou o token trocou; pode apagar o aparelho. */
-export type ResultadoFcm = "entregue" | "invalido" | "falha";
+export type ResultadoFcm =
+  { situacao: "entregue" | "invalido" } | { situacao: "falha"; codigo: string };
 
 export async function enviarFcm(
   conta: ContaServico,
@@ -98,17 +99,29 @@ export async function enviarFcm(
         signal: AbortSignal.timeout(10_000),
       },
     );
-    if (r.ok) return "entregue";
+    if (r.ok) return { situacao: "entregue" };
     const d = (await r.json().catch(() => null)) as {
-      error?: { status?: string; details?: { errorCode?: string }[] };
+      error?: {
+        status?: string;
+        message?: string;
+        details?: { errorCode?: string; reason?: string }[];
+      };
     } | null;
-    const codigo = d?.error?.details?.find((x) => x.errorCode)?.errorCode ?? d?.error?.status;
+    // errorCode é do Firebase (aparelho); reason é do Google Cloud (API
+    // desativada, conta sem permissão).
+    const detalhes = d?.error?.details ?? [];
+    const codigo =
+      detalhes.find((x) => x.errorCode)?.errorCode ??
+      detalhes.find((x) => x.reason)?.reason ??
+      d?.error?.status ??
+      `HTTP_${r.status}`;
     // Só UNREGISTERED: um 404 sem esse código é projeto errado, e aí apagar os
     // aparelhos perderia todo mundo.
-    if (codigo === "UNREGISTERED") return "invalido";
-    console.error("Falha no push do app", r.status, codigo ?? "");
+    if (codigo === "UNREGISTERED") return { situacao: "invalido" };
+    console.error("Falha no push do app", r.status, codigo, d?.error?.message ?? "");
+    return { situacao: "falha", codigo };
   } catch (e) {
     console.error("Falha no push do app", e instanceof Error ? e.message : e);
   }
-  return "falha";
+  return { situacao: "falha", codigo: "SEM_RESPOSTA" };
 }

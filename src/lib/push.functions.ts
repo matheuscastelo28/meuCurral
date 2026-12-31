@@ -148,20 +148,37 @@ export const removerAparelhoApp = createServerFn({ method: "POST" })
     }
   });
 
+/**
+ * Teste no aparelho de quem pediu: com `aparelho` vai só para aquele celular com
+ * o app; sem ele, só para os navegadores. Assim um não encobre a falha do outro.
+ */
 export const testarPush = createServerFn({ method: "POST" })
-  .inputValidator((d: { token: string | null }) => d)
+  .inputValidator((d: { token: string | null; aparelho?: string | null }) => d)
   .handler(async ({ data }): Promise<Resp<{ entregues: number }>> => {
     try {
       const sql = await banco();
       const u = await usuario(sql, data.token);
       if (!u) return erro("Não autenticado.");
-      const { enviarPush } = await import("./push.server");
-      const entregues = await enviarPush(sql, u.id, {
+      const { enviarParaApp, enviarParaNavegadores } = await import("./push.server");
+      const payload = {
         titulo: "Curral Online",
         corpo: "Pronto! Você vai receber aqui os compromissos do dia seguinte.",
         url: "/notificacoes",
-      });
-      return { data: { entregues }, error: null };
+      };
+      if (!data.aparelho) {
+        return {
+          data: { entregues: await enviarParaNavegadores(sql, u.id, payload) },
+          error: null,
+        };
+      }
+      const meu = await sql`
+        select 1 from push_aparelhos_app where user_id = ${u.id} and token = ${data.aparelho}`;
+      if (meu.length === 0) return { data: { entregues: 0 }, error: null };
+      const r = await enviarParaApp(sql, data.aparelho, payload);
+      if (r.situacao === "falha") {
+        return erro(`O envio pelo app falhou no servidor (código ${r.codigo}). Avise o suporte.`);
+      }
+      return { data: { entregues: r.situacao === "entregue" ? 1 : 0 }, error: null };
     } catch (e) {
       console.error("testarPush", e);
       return erro("Não conseguimos enviar o teste.");

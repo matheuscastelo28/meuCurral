@@ -594,8 +594,8 @@ export const db = {
     remover(endpoint: string) {
       return removerAssinaturaPush({ data: { token: tokenSessao(), endpoint } });
     },
-    testar() {
-      return testarPush({ data: { token: tokenSessao() } });
+    testar(aparelho?: string | null) {
+      return testarPush({ data: { token: tokenSessao(), aparelho: aparelho ?? null } });
     },
   },
   equipe: {

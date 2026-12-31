@@ -172,9 +172,9 @@ export function AvisosForaDoSistema({
 
   async function testar() {
     setOcupado(true);
-    const { data, error } = await db.push.testar();
+    const { data, error } = await db.push.testar(tokenAparelhoSalvo());
     setOcupado(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(error.message, { duration: 10000 });
     else if ((data?.entregues ?? 0) > 0)
       toast.success("Teste enviado. Olhe as notificações do aparelho.");
     else {

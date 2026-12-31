@@ -5,6 +5,7 @@
  */
 import * as webpushNs from "web-push";
 import type { Sql } from "./pg.server";
+import type { ResultadoFcm } from "./push-fcm.server";
 
 // CommonJS: conforme o empacotador, as funções vêm em `default` ou no próprio módulo.
 const webpush: typeof webpushNs =
@@ -41,41 +42,54 @@ export async function temAparelhoInscrito(sql: Sql, userId: string): Promise<boo
   return l[0]?.tem ?? false;
 }
 
-/** Manda a notificação para todos os aparelhos da pessoa. Devolve quantos receberam. */
+/**
+ * Manda a notificação para todos os aparelhos da pessoa. Devolve quantos
+ * receberam. Quem recebeu pelo app não recebe de novo pelo navegador do celular.
+ */
 export async function enviarPush(sql: Sql, userId: string, payload: PayloadPush): Promise<number> {
-  const [navegadores, apps] = await Promise.all([
-    enviarParaNavegadores(sql, userId, payload),
-    enviarParaApps(sql, userId, payload),
-  ]);
-  return navegadores + apps;
+  const apps = await enviarParaApps(sql, userId, payload);
+  return apps + (await enviarParaNavegadores(sql, userId, payload, { pularAndroid: apps > 0 }));
 }
 
 async function enviarParaApps(sql: Sql, userId: string, payload: PayloadPush): Promise<number> {
   const aparelhos: { token: string }[] = await sql`
     select token from push_aparelhos_app where user_id = ${userId}`;
-  if (aparelhos.length === 0) return 0;
-  const { contaFirebase, enviarFcm } = await import("./push-fcm.server");
-  const conta = contaFirebase();
-  if (!conta) {
-    console.error("Push do app não enviado: FIREBASE_SERVICE_ACCOUNT ausente ou inválida.");
-    return 0;
-  }
   let entregues = 0;
   for (const { token } of aparelhos) {
-    const r = await enviarFcm(conta, token, payload);
-    if (r === "entregue") entregues++;
-    else if (r === "invalido") await sql`delete from push_aparelhos_app where token = ${token}`;
+    if ((await enviarParaApp(sql, token, payload)).situacao === "entregue") entregues++;
   }
   return entregues;
 }
 
-async function enviarParaNavegadores(
+/** Um celular com o app. Se o app saiu dele, tira da lista. */
+export async function enviarParaApp(
+  sql: Sql,
+  aparelho: string,
+  payload: PayloadPush,
+): Promise<ResultadoFcm> {
+  const { contaFirebase, enviarFcm } = await import("./push-fcm.server");
+  const conta = contaFirebase();
+  if (!conta) {
+    console.error("Push do app não enviado: FIREBASE_SERVICE_ACCOUNT ausente ou inválida.");
+    return { situacao: "falha", codigo: "SEM_CHAVE" };
+  }
+  const r = await enviarFcm(conta, aparelho, payload);
+  if (r.situacao === "invalido") {
+    await sql`delete from push_aparelhos_app where token = ${aparelho}`;
+  }
+  return r;
+}
+
+export async function enviarParaNavegadores(
   sql: Sql,
   userId: string,
   payload: PayloadPush,
+  opcoes: { pularAndroid?: boolean } = {},
 ): Promise<number> {
   const aparelhos: { id: string; endpoint: string; p256dh: string; auth: string }[] = await sql`
-    select id, endpoint, p256dh, auth from push_assinaturas where user_id = ${userId}`;
+    select id, endpoint, p256dh, auth from push_assinaturas
+    where user_id = ${userId}
+      and (${!opcoes.pularAndroid} or coalesce(user_agent, '') not ilike '%android%')`;
   if (aparelhos.length === 0) return 0;
   const { publica, privada } = await chavesVapid(sql);
   let entregues = 0;
