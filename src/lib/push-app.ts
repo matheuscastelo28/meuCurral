@@ -1,12 +1,11 @@
 /**
  * Notificações dentro do app Android (plugin nativo + Firebase). No navegador
- * quem cuida é o Web Push (AvisosForaDoSistema.tsx e public/sw.js).
+ * quem cuida é o Web Push (AvisosForaDoSistema.tsx e public/sw.js). A aparência
+ * do aviso e o canal ficam no app (NotificacaoService.java).
  */
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 
-/** Mesmo id usado no envio (push-fcm.server.ts) e no AndroidManifest.xml. */
-const CANAL_AVISOS = "avisos";
 const CHAVE_TOKEN = "mcd:push-app-token";
 const CHAVE_DESLIGADO = "mcd:push-app-desligado";
 
@@ -56,13 +55,6 @@ export async function pedirPermissaoDoApp() {
 
 /** Registra no Firebase e devolve o token deste aparelho. */
 export async function registrarNoFirebase(): Promise<string> {
-  await PushNotifications.createChannel({
-    id: CANAL_AVISOS,
-    name: "Avisos da fazenda",
-    description: "Compromissos, vencimentos e partos do dia seguinte",
-    importance: 4,
-    vibration: true,
-  });
   let concluir: (token: string) => void = () => {};
   let falhar: (erro: Error) => void = () => {};
   const resultado = new Promise<string>((ok, erro) => {

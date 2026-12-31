@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -34,7 +35,18 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
-        <!-- Notificações (Firebase): ícone branco, cor da marca e canal criado em src/lib/push-app.ts. -->
+        <!-- Notificações (Firebase): quem monta o aviso é o NotificacaoService, no lugar do serviço do plugin. -->
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+        <service
+            android:name=".NotificacaoService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- Usados só por mensagens enviadas pelo painel do Firebase. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notificacao" />
@@ -43,7 +55,7 @@
             android:resource="@color/notificacao" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="avisos" />
+            android:value="curral_avisos" />
     </application>
 
     <!-- Permissions -->

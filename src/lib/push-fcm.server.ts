@@ -90,14 +90,9 @@ export async function enviarFcm(
         body: JSON.stringify({
           message: {
             token: aparelho,
-            notification: { title: payload.titulo, body: payload.corpo },
-            data: { url: payload.url },
-            android: {
-              priority: "HIGH",
-              ttl: "43200s",
-              // O canal é criado pelo app (CANAL_AVISOS em push-app.ts).
-              notification: { channel_id: "avisos", tag: "curral-avisos" },
-            },
+            // Só dados: quem desenha o aviso é o app (NotificacaoService.java).
+            data: { titulo: payload.titulo, corpo: payload.corpo, url: payload.url },
+            android: { priority: "HIGH", ttl: "43200s" },
           },
         }),
         signal: AbortSignal.timeout(10_000),

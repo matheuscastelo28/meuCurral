@@ -103,6 +103,7 @@ public class MainActivity extends BridgeActivity {
 
         registerPlugin(ArquivosPlugin.class);
         super.onCreate(savedInstanceState);
+        NotificacaoService.criarCanal(this);
 
         getOnBackPressedDispatcher().addCallback(
             this,
